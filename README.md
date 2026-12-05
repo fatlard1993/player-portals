@@ -30,7 +30,7 @@ Both ends, again: the striker carried one name and what it named was the pair.
 
 **Renaming needs no second striker.** Name a name tag on an anvil and right-click either frame with it, the same gesture a dye uses. Both signs change together and the tag is spent. An unnamed name tag does nothing here, exactly as it does nothing to a cow.
 
-The sign is a vanilla text display, so it is there for **everybody**, Pandorical or not. A portal you cannot read is a portal you have to walk into to identify, and that is exactly the trip the name saves.
+The sign is a vanilla text display, readable from either side of the frame. A portal you cannot read is a portal you have to walk into to identify, and that is exactly the trip the name saves.
 
 Mine a named portal out and its sign comes down with it, checked as the chunk loads rather than left hanging over an empty frame.
 
@@ -38,13 +38,13 @@ Mine a named portal out and its sign comes down with it, checked as the chunk lo
 
 A struck portal waiting for its other half is **nearly black**: it does not go anywhere yet, and looking dead is the honest way to say so.
 
-Tying the pair lights both ends in **one colour, picked at random** from the sixteen dyes - so the colour you were handed is always one you could have chosen, and always one the portal beside it can be told apart from. **Right-click either frame with a dye** to choose a different one; both ends change together, because the colour names the pair rather than the door.
+Tying the pair lights both ends in **one colour, picked at random** from the sixteen dyes - so the colour you were handed is always one you could have chosen, and one you can match on another pair with a dye. Two pairs can come out the same colour; a dye tells them apart. **Right-click either frame with a dye** to choose a different one; both ends change together, because the colour names the pair rather than the door.
 
 Dye and name tags both want a **finished pair**. A struck end still waiting for its other half is near black on purpose and takes its colour and name the moment it is tied, so anything chosen for it beforehand would be overwritten by the strike that finished it.
 
 Untying a pair takes the colour with it. A portal that leads nowhere has nothing to be the colour of.
 
-This needs Pandorical on the client. A vanilla nether portal's model carries no tint index, so nothing can colour it as the game ships it; the mod syncs vanilla's own two portal models with one added, pointed at a copy of the portal texture drained to grey, and paints through Pandorical's per-position block tint. Grey, because a tint multiplies: over the purple original a white tint left a purple portal and a yellow one made brown, so half the palette read as no dye at all. Over grey the tint is the whole of the colour. Portals nobody struck get vanilla's purple back through the tint's fallback. A client without Pandorical sees ordinary purple portals that work exactly the same.
+Portals nobody struck keep vanilla's purple.
 
 ## Festering, Where Festering Portal Is Installed
 
@@ -75,7 +75,7 @@ Sneak-strike the same portal again to unwire, and go back to making pairs.
 
 Spokes take the hub's colour and name, because what a spoke is for is arriving at the hub.
 
-The wiring is remembered against **you**, not the striker, so a hub with six ways in is one sneak-strike and six strikes rather than six of each. It also cannot be otherwise: the obvious home for it is a data component on the item, and components ride the registry sync, which every mod in this suite avoids so that a client that has never heard of it can still play here.
+The wiring is remembered against **you**, not the striker, so a hub with six ways in is one sneak-strike and six strikes rather than six of each.
 
 ## Details Worth Knowing
 
@@ -96,9 +96,7 @@ An iron ingot and a lapis lazuli, shapeless: flint and steel's recipe with lapis
 
 ## Pandorical
 
-Pandorical is required on the server; the mod will not load without it. Player Portals registers its item models through Pandorical's content sync.
-
-**The Pandorical mod must be installed client-side** to see the striker rendered with its texture. Without it the mod still works, but a connecting client sees an untextured item.
+Player Portals goes on the server only, and **Pandorical is required there and on every player's client**: the two strikers are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see Colour above).
 
 ## Development
 

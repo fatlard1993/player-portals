@@ -29,6 +29,10 @@ and `fabric.mod.json` (Java).
 | `mixin/PortalForcerMixin.java` | Leaving struck portals out of vanilla's search for somewhere to arrive |
 | `mixin/SpreadingAlgorithmMixin.java`, `mixin/BlockTransformationsMixin.java` | Festering Portal's spread answering with the far end's palette (the festering mixin config) |
 
+## Portal colour
+
+A vanilla nether portal's model carries no tint index, so nothing can colour it as the game ships it; the mod syncs vanilla's own two portal models with one added, pointed at a copy of the portal texture drained to grey, and paints through Pandorical's per-position block tint. Grey, because a tint multiplies: over the purple original a white tint left a purple portal and a yellow one made brown, so half the palette read as no dye at all. Over grey the tint is the whole of the colour. Portals nobody struck get vanilla's purple back through the tint's fallback.
+
 ## Art
 
 `generate_icon.py` and `generate_textures.py` cut the mod's icon, both striker sprites and the
