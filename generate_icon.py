@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
-"""Generate Player Portals' mod menu icon: two frames, tied to each other.
+"""Generate Player Portals' mod menu icon: two portals tied to each other.
 
-Two portals and the line between them is the whole mod, and it is the one thing a
-nether portal cannot show you: which other portal it goes to. Colours are the
-vanilla obsidian and nether portal textures' own.
+Two obsidian frames stand at either side, one on grass and one on end stone,
+both lit the same light blue: a tied pair wears one dye colour, and two ends
+in different places is what the mod is for. An arc of portal particles in that
+colour runs out of one frame and into the other, and the Portal Striker that
+tied them, the mod's one item, stands in the gap between.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the
-same script generated art approach as the rest of the suite. Deterministic:
-re-running produces identical bytes.
+The frames are front-on, every pixel a texture pixel at 1:1: vanilla obsidian,
+and the mod's own grey portal texture tinted with the light blue dye's colour
+the way the mod tints it in game. The particles are vanilla's generic portal
+sprites in the same tint, the striker the mod's item sprite at x3. A dark slate
+ground and black rims keep obsidian apart from the background at 32px.
+
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
@@ -18,17 +26,15 @@ import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/player-portals-justfatlard/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -192,66 +198,111 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-
-
-def tones(texture, keep=5):
-    """A texture's own colours, darkest first."""
-    rows = vanilla(texture)[:16]
-    counts = Counter(px for row in rows for px in row if px[3])
-    return sorted((px for px, _ in counts.most_common(keep)),
-                  key=lambda p: 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2])
-
-
-def obsidian():
-    """Outline, shadow, body, highlight."""
-    stone = tones("block/obsidian.png")
-    return stone[0], stone[-3], stone[-2], stone[-1]
-
-
-def portal_light():
-    """The brightest thing in a nether portal, which is what a struck frame throws off."""
-    return tones("block/nether_portal.png")[-1]
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
+def tint(px, colour):
+    return (px[0] * colour[0] // 255, px[1] * colour[1] // 255,
+            px[2] * colour[2] // 255, px[3])
 
 
-def dim(px, factor):
-    return tuple(min(255, int(c * factor)) for c in px[:3]) + (px[3],)
+SIZE = 128
+ASSETS = os.path.join(HERE, "src/main/resources/assets/player-portals-justfatlard/textures")
+BACKGROUND = (0x2E, 0x36, 0x4A, 0xFF)
+RIM = (0x08, 0x08, 0x0C, 0xFF)
+LIGHT_BLUE = (0x3A, 0xB3, 0xDA)     # DyeColor.LIGHT_BLUE's texture diffuse colour
+BLOCK = 16                          # one block, one texture, 1:1
+GROUND = 8                          # height of the ground strip
+INSET = 16                          # how far each frame's outer column runs off the edge
+ARC = (5, 6, 7, 7, 6, 7, 7, 6, 7, 7, 6, 7, 7, 6, 5)   # generic_N particle per step
+ARC_HEIGHT = 46
+STRIKER_SCALE = 3
 
 
-# Two frames facing each other across the icon, and the tie between them.
-FRAME_TOP, FRAME_BOTTOM = 4, 12
-LEFT_FRAME = (2, 5)
-RIGHT_FRAME = (10, 13)
-TIE_Y = 8
-TIE_X = (7, 8)
+def mod_texture(name):
+    with open(os.path.join(ASSETS, name), "rb") as f:
+        return decode_png(f.read())
+
+
+def at(tex, x, y):
+    return tex[y % len(tex)][x % len(tex[0])]
+
+
+class Picture:
+    def __init__(self):
+        self.px = [[BACKGROUND] * SIZE for _ in range(SIZE)]
+
+    def set(self, x, y, colour):
+        if 0 <= x < SIZE and 0 <= y < SIZE and colour[3]:
+            self.px[y][x] = (colour[0], colour[1], colour[2], 255)
+
+    def sprite(self, tex, x0, y0, scale=1, colour=None, rim=False):
+        """Lay a sprite at x0, y0 at a whole-number scale, optionally tinted
+        and with a one-pixel dark outline round it."""
+        cells = {}
+        for v, row in enumerate(tex):
+            for u, p in enumerate(row):
+                if p[3]:
+                    for a in range(scale):
+                        for b in range(scale):
+                            cells[(x0 + u * scale + b, y0 + v * scale + a)] = (
+                                tint(p, colour) if colour else p)
+        if rim:
+            for (x, y) in cells:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if (x + dx, y + dy) not in cells:
+                        self.set(x + dx, y + dy, RIM)
+        for (x, y), p in cells.items():
+            self.set(x, y, p)
+
+    def frame(self, x0, y0, obsidian, portal, colour):
+        """A minimum portal frame, four blocks by five, lit in colour, with a
+        dark rim round it."""
+        w, h = 4 * BLOCK, 5 * BLOCK
+        for y in range(-1, h + 1):
+            for x in range(-1, w + 1):
+                if x in (-1, w) or y in (-1, h):
+                    self.set(x0 + x, y0 + y, RIM)
+                elif BLOCK <= x < w - BLOCK and BLOCK <= y < h - BLOCK:
+                    self.set(x0 + x, y0 + y, tint(at(portal, x - BLOCK, y - BLOCK), colour))
+                else:
+                    self.set(x0 + x, y0 + y, at(obsidian, x0 + x, y0 + y))
 
 
 def build_icon():
-    outline, dark, mid, light = obsidian()
-    glow = portal_light()
-    icon = [[dim(px, 1.35) for px in row] for row in vanilla("block/obsidian.png")[:16]]
+    obsidian = vanilla("block/obsidian.png")
+    grass = vanilla("block/grass_block_side.png")
+    end_stone = vanilla("block/end_stone.png")
+    particles = {n: vanilla("particle/generic_%d.png" % n) for n in set(ARC)}
+    portal = mod_texture("block/nether_portal_grey.png")[:16]   # first animation frame
+    striker = mod_texture("item/portal_striker.png")
 
-    for x0, x1 in (LEFT_FRAME, RIGHT_FRAME):
-        for y in range(FRAME_TOP - 1, FRAME_BOTTOM + 2):
-            for x in range(x0 - 1, x1 + 2):
-                # An obsidian lip around the sheet, so a portal reads as a portal in a frame
-                if FRAME_TOP <= y <= FRAME_BOTTOM and x0 <= x <= x1:
-                    icon[y][x] = glow if (x + y) % 3 else dim(glow, 0.7)
-                else:
-                    icon[y][x] = outline if (x + y) % 2 else dark
+    pic = Picture()
+    floor = SIZE - GROUND
+    top = floor - 5 * BLOCK
+    left = -INSET
+    right = SIZE + INSET - 4 * BLOCK
+    for y in range(floor, SIZE):
+        for x in range(SIZE):
+            pic.set(x, y, at(grass if x < SIZE // 2 else end_stone, x, y - floor))
+    pic.frame(left, top, obsidian, portal, LIGHT_BLUE)
+    pic.frame(right, top, obsidian, portal, LIGHT_BLUE)
 
-    # The tie: two sparks, not a solid line. A line would read as a bridge you walk.
-    for x in TIE_X:
-        icon[TIE_Y][x] = glow
-    return scale(icon, 8)
+    # one arc of particles, rising out of the first frame and into the second
+    x0, x1, y = left + 2 * BLOCK, right + 2 * BLOCK, top + 12
+    for k, n in enumerate(ARC):
+        t = (k + 0.5) / len(ARC)
+        px = x0 + (x1 - x0) * t
+        py = y - ARC_HEIGHT * 4 * t * (1 - t)
+        pic.sprite(particles[n], int(px) - 4, int(py) - 4, colour=LIGHT_BLUE)
+
+    s = STRIKER_SCALE
+    pic.sprite(striker, SIZE // 2 - 8 * s, floor - 16 * s, s, rim=True)
+    return pic.px
 
 
 if __name__ == "__main__":
-    icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
-    write_png(OUT, icon)
+    write_png(OUT, build_icon())
