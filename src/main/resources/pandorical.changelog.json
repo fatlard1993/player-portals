@@ -3,6 +3,10 @@
     "One item: a striker that ties two obsidian frames to each other instead of to the map, so a portal comes out where you built it."
   ],
   "versions": {
+    "1.1.8": [
+      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+      "A mod menu icon: two obsidian frames lit the same light blue, one on grass and one on end stone, an arc of portal particles between them and the striker in the gap."
+    ],
     "1.1.7": [
       "Lithium's faster portal search, which replaces the search this mod hooks and stopped the server at startup beside it, is switched off from this mod's own manifest."
     ],
