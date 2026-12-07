@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Portal Keeper", "disguise": "minecraft:enderman" },
     "name": "Player Portals",
     "icon": "player-portals-justfatlard:portal_striker",
     "about": [
