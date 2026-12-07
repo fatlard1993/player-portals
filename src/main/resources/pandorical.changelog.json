@@ -3,6 +3,9 @@
     "One item: a striker that ties two obsidian frames to each other instead of to the map, so a portal comes out where you built it."
   ],
   "versions": {
+    "1.1.10": [
+      "The demo's guide is Portal Keeper as an enderman, where npcd is installed."
+    ],
     "1.1.9": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
     ],
