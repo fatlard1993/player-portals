@@ -19,6 +19,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ChunkPos;
 
+import net.minecraft.util.CommonColors;
 /**
  * What colour a portal is, and getting that colour onto the glass.
  *
@@ -57,7 +58,7 @@ public final class PortalColors {
 	}
 
 	private static int opaque(DyeColor colour) {
-		return 0xFF000000 | colour.getTextureDiffuseColor();
+		return 0xFF000000 | CommonColors.TEXTURE_TINT_COLORS.pick(colour);
 	}
 
 	/**
