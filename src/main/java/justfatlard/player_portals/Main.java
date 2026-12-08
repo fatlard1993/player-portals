@@ -3,16 +3,15 @@ package justfatlard.player_portals;
 import justfatlard.pandorical.api.ItemRegistration;
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class Main implements ModInitializer {
 	public static final String MOD_ID = "player-portals-justfatlard";
@@ -80,16 +79,10 @@ public class Main implements ModInitializer {
 		Registry.register(BuiltInRegistries.ITEM, PORTAL_STRIKER_ID, PORTAL_STRIKER);
 		Registry.register(BuiltInRegistries.ITEM, LINKED_STRIKER_ID, LINKED_STRIKER);
 
-		ResourceKey<CreativeModeTab> tabKey = ResourceKey.create(
-			Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(MOD_ID, "portal_striker"));
-		CreativeModeTab portalStrikerGroup = FabricCreativeModeTab.builder()
-			.title(Component.literal("Player Portals"))
-			.icon(() -> new ItemStack(PORTAL_STRIKER))
-			.displayItems((context, entries) -> {
-				entries.accept(new ItemStack(PORTAL_STRIKER));
-			})
-			.build();
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, portalStrikerGroup);
+		// Beside the flint and steel it is the portal-lighting cousin of. The linked striker stays
+		// out: it is a striker carrying a first end, never handed out blank.
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->
+			output.insertAfter(Items.FLINT_AND_STEEL, PORTAL_STRIKER));
 
 		PortalMarking.register();
 
