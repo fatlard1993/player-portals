@@ -3,6 +3,9 @@
     "One item: a striker that ties two obsidian frames to each other instead of to the map, so a portal comes out where you built it."
   ],
   "versions": {
+    "1.1.11": [
+      "The portal striker is in the Tools and Utilities tab straight after the flint and steel, in place of a tab of its own."
+    ],
     "1.1.10": [
       "The demo's guide is Portal Keeper as an enderman, where npcd is installed."
     ],
