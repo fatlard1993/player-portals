@@ -55,6 +55,8 @@ public class Main implements ModInitializer {
 			});
 			// Its own class: it names Pandorical types a Pandorical before 15.24.1 does not have.
 			if (PandoricalVersion.atLeast("15.24.1")) PortalViews.register();
+			// The ends on the minimap and any other map reading Pandorical's markers.
+			if (PandoricalVersion.atLeast("15.47.0")) PortalMarkers.register();
 
 			PandoricalApi.content().registerItem(MOD_ID + ":portal_striker", new ItemRegistration()
 				.maxStackSize(1)
