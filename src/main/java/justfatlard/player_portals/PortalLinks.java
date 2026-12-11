@@ -34,12 +34,37 @@ public final class PortalLinks {
 		return PortalRegistry.get(level.getServer()).isStruck(here);
 	}
 
+	/** Pandorical's realms know a sealed world from 15.46.0; before that there are none. */
+	private static final boolean SEALS = PandoricalVersion.atLeast("15.46.0");
+
+	/** Whether this world is closed to everything from outside, as the mod it belongs to tells Pandorical. */
+	private static boolean sealed(ServerLevel level) {
+		return SEALS && justfatlard.pandorical.api.PandoricalApi.realms().has(level, justfatlard.pandorical.api.RealmApi.Trait.SEALED);
+	}
+
+	/** Pandorical answers who is closed off (held at the gate, or in a sealed world) from 15.47.0. */
+	private static final boolean CLOSES = PandoricalVersion.atLeast("15.47.0");
+
+	/**
+	 * Whether this traveller is a player closed off from the rest of the server: held at the gate
+	 * (spawn-lock's pen, which can stand at the world spawn, in no realm at all) or in a sealed
+	 * world. Only players are held; any other entity goes on as before.
+	 */
+	private static boolean closed(Entity entity) {
+		return CLOSES && entity instanceof net.minecraft.server.level.ServerPlayer player && isClosed(player);
+	}
+
+	/** Kept apart so that an older Pandorical, without isClosed, never has it linked. */
+	private static boolean isClosed(net.minecraft.server.level.ServerPlayer player) {
+		return justfatlard.pandorical.api.PandoricalApi.isClosed(player);
+	}
+
 	/**
 	 * The far end of this portal, or null when there is none to give.
 	 *
 	 * <p>Null covers an ordinary portal, a link whose far end has been mined out, a dimension
-	 * that is not loaded. What null means is decided by {@link #leadsNowhere}: vanilla's way
-	 * for a portal we never touched, no way at all for one we did.
+	 * that is not loaded, a link into or out of a sealed world, a player waiting at the gate. What null means is decided by
+	 * {@link #leadsNowhere}: vanilla's way for a portal we never touched, no way at all for one we did.
 	 */
 	public static TeleportTransition destinationFrom(ServerLevel level, Entity entity, BlockPos pos) {
 		PortalAnchor here = PortalAnchor.of(level, pos);
@@ -51,6 +76,13 @@ public final class PortalLinks {
 
 		ServerLevel destination = level.getServer().getLevel(there.dimension());
 		if (destination == null) return null;
+
+		// Nothing goes into or out of a sealed world (spawn-lock's lobby) by another mod's door:
+		// a struck portal at either end of a link across that edge goes nowhere.
+		if (sealed(level) || sealed(destination)) return null;
+		// Nor does anybody still waiting at the gate, wherever its pen stands: a linked portal
+		// would carry them out of it.
+		if (closed(entity)) return null;
 
 		// The far end can be mined, and nothing tells us when it is. Checked on the way through
 		// instead: a link with nothing at the other end is untied here and now, and this end

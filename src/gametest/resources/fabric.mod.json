@@ -11,6 +11,7 @@
 			"justfatlard.player_portals.gametest.SmokeTest",
 			"justfatlard.player_portals.gametest.PortalsOnMaps",
 			"justfatlard.player_portals.gametest.CrossFacing",
+			"justfatlard.player_portals.gametest.SealedEnds",
 			"justfatlard.player_portals.gametest.CreativeTabPlacing"
 		]
 	},
