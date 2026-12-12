@@ -3,6 +3,10 @@
     "One item: a striker that ties two obsidian frames to each other instead of to the map, so a portal comes out where you built it."
   ],
   "versions": {
+    "1.1.13": [
+      "Each end of a linked portal is on the minimap, in its pair's colour.",
+      "A linked portal leads nowhere while either end is in a sealed world like the spawn lobby, or for someone still waiting at the gate."
+    ],
     "1.1.12": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
