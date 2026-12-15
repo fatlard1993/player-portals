@@ -17,9 +17,6 @@
     "1.1.10": [
       "The demo's guide is Portal Keeper as an enderman, where npcd is installed."
     ],
-    "1.1.8": [
-      "A mod menu icon: two obsidian frames lit the same light blue, one on grass and one on end stone, an arc of portal particles between them and the striker in the gap."
-    ],
     "1.1.7": [
       "Lithium's faster portal search, which replaces the search this mod hooks and stopped the server at startup beside it, is switched off from this mod's own manifest."
     ],
@@ -31,9 +28,6 @@
     ],
     "1.1.4": [
       "A demo to play in PvP Dimensions' onboarding."
-    ],
-    "1.1.1": [
-      "Works with Pandorical as old as 15.13.0. Before 15.24.1 a struck portal does not show where it leads."
     ],
     "1.1.0": [
       "With Pandorical's immersive portals on, a struck portal shows the far end of its link through the swirl.",
