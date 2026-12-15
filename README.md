@@ -14,7 +14,7 @@ A **Portal Striker**, flint and steel with lapis where the flint was, answers th
 2. Strike the first. It lights, near black, and the striker in your hand becomes a **Linked Striker** holding that end. Unnamed, it carries the portal's coordinates in its name; named on an anvil, it keeps the name, and hovering it says where it points either way.
 3. Strike the second with the linked striker. It lights, the pair is tied, and the striker is gone.
 
-Either end takes you to the other. **Any mix of dimensions**: overworld to nether, nether to end, end to overworld, or both ends in one world - the two are tied to each other, and where they happen to be is not part of the arrangement.
+Either end takes you to the other. **Any mix of dimensions**: overworld to nether, nether to end, end to overworld, or both ends in one world: the two are tied to each other, and where they happen to be is not part of the arrangement.
 
 **You come out in front of the far portal, not inside it**, on whichever face you were looking toward, turned to face away from it and still moving. Between frames facing different ways, a north-south frame tied to an east-west one, your look is turned a quarter first, as vanilla turns a traveller, so looking straight through always picks the same face. Vanilla sets you down inside the frame, which is why the swirl is at full strength while you look for the way out and why standing still for a moment sends you straight back. Here the swirl starts to fade as you land and there is nothing to walk out of. Only when both faces of the far portal are walled up do you arrive inside, vanilla's way.
 
@@ -38,7 +38,7 @@ Mine a named portal out and its sign comes down with it, checked as the chunk lo
 
 A struck portal waiting for its other half is **nearly black**: it does not go anywhere yet, and looking dead is the honest way to say so.
 
-Tying the pair lights both ends in **one colour, picked at random** from the sixteen dyes - so the colour you were handed is always one you could have chosen, and one you can match on another pair with a dye. Two pairs can come out the same colour; a dye tells them apart. **Right-click either frame with a dye** to choose a different one; both ends change together, because the colour names the pair rather than the door.
+Tying the pair lights both ends in **one colour, picked at random** from the sixteen dyes, so the colour you were handed is always one you could have chosen, and one you can match on another pair with a dye. Two pairs can come out the same colour; a dye tells them apart. **Right-click either frame with a dye** to choose a different one; both ends change together, because the colour names the pair rather than the door.
 
 Dye and name tags both want a **finished pair**. A struck end still waiting for its other half is near black on purpose and takes its colour and name the moment it is tied, so anything chosen for it beforehand would be overwritten by the strike that finished it.
 
@@ -48,13 +48,13 @@ Portals nobody struck keep vanilla's purple.
 
 ## Festering, Where Festering Portal Is Installed
 
-Build a player portal out of **crying obsidian** and it leaks - but what leaks through is the place on the other side of it, not the nether.
+Build a player portal out of **crying obsidian** and it leaks, but what leaks through is the place on the other side of it, not the nether.
 
 [Festering Portal](https://github.com/fatlard1993/festering-portal) turns the ground around a crying-obsidian portal into nether, which is exactly right for a portal that goes to the nether, because until now that is the only place a portal went.
 
 A portal to the End corrupts the ground around it into End instead: pale, barren, purpur through it. One to the nether does what it always did. And a portal that never leaves the overworld leaks the **far end's own country**: tie a desert to an ice sheet and the sand creeps toward snow while the snow creeps toward sand.
 
-**Only where the two ends disagree.** A portal from one plain to another has nothing to spread - the ground at both ends is already the same ground, and corrupting it into itself is an effect nobody would ever see.
+**Only where the two ends disagree.** A portal from one plain to another has nothing to spread: the ground at both ends is already the same ground, and corrupting it into itself is an effect nobody would ever see.
 
 The far end's character is read from its biome tags and what falls out of its sky, not from a list of biome names, so a modded desert is a desert here the day it is installed.
 
@@ -62,7 +62,7 @@ Optional throughout. Without Festering Portal installed none of it loads, and cr
 
 ## Hubs
 
-Two portals tied to each other is the common case and stays the default. For everything else - a room with six doors in it, a mine with a way out on every level - **sneak and strike an existing portal** to wire yourself to it. Every frame you strike after that becomes a way *to* it.
+Two portals tied to each other is the common case and stays the default. For everything else (a room with six doors in it, a mine with a way out on every level), **sneak and strike an existing portal** to wire yourself to it. Every frame you strike after that becomes a way *to* it.
 
 Sneak-strike the same portal again to unwire, and go back to making pairs.
 
