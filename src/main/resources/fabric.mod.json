@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/player-portals"
+    "sources": "https://github.com/fatlard1993/player-portals",
+    "issues": "https://github.com/fatlard1993/player-portals/issues"
   },
   "license": "MIT",
   "icon": "assets/player-portals-justfatlard/icon.png",
