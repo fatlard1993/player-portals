@@ -4,6 +4,9 @@
   ],
   "group": "Getting around",
   "versions": {
+    "1.1.14": [
+      "Sneak and strike a portal to make it a hub, and every frame you strike after that leads to it; a pair wears the name its striker was given on an anvil, and lights in one of the sixteen dye colours, which a dye changes."
+    ],
     "1.1.13": [
       "Each end of a linked portal is on the minimap, in its pair's colour.",
       "A linked portal leads nowhere while either end is in a sealed world like the spawn lobby, or for someone still waiting at the gate."
