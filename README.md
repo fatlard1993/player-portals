@@ -1,6 +1,6 @@
 # Player Portals
 
-A Fabric mod that adds one item: a striker that ties two obsidian frames to each other instead of to the map.
+One item: a striker that ties two obsidian frames to each other instead of to the map.
 
 ## What This Mod Does
 
@@ -56,12 +56,7 @@ A portal to the End corrupts the ground around it into End instead: pale, barren
 
 **Only where the two ends disagree.** A portal from one plain to another has nothing to spread - the ground at both ends is already the same ground, and corrupting it into itself is an effect nobody would ever see.
 
-The far end's character is read from its biome tags and what falls out of its sky, not from a list of biome names, so a modded desert is a desert here the day it is installed. Tags are asked first and that ordering matters: badlands, savanna, jungle and taiga all report the same weather as somewhere they look nothing like.
-
-Two things had to be added for that, and they are different problems:
-
-- **A player portal never registered as a festering one at all.** Festering Portal watches fire being placed inside a frame, which is how every portal in the game is lit except these - a striker builds the portal blocks itself and lights nothing. So a portal of solid crying obsidian sat there doing nothing while an ordinary one beside it corrupted half a forest.
-- **What a block turns into is decided without knowing whose corruption is asking.** That is fine when every portal spreads the same thing and useless the moment they do not, so the portal being processed is noted as its spread begins and read back inside the transformation.
+The far end's character is read from its biome tags and what falls out of its sky, not from a list of biome names, so a modded desert is a desert here the day it is installed.
 
 Optional throughout. Without Festering Portal installed none of it loads, and crying obsidian in a frame is just an expensive frame.
 
@@ -79,7 +74,7 @@ The wiring is remembered against **you**, not the striker, so a hub with six way
 
 ## Details Worth Knowing
 
-- **The first end rides on the item.** A linked striker can be handed to somebody else, dropped in a chest, or carried through the portal it holds; whoever strikes the second frame with it ties the pair. It used to be held against the player instead, and a striker that had struck one end looked exactly like one that had not. If the end it holds is mined out before it is used, the next strike makes it a plain striker again, holding that portal as its first end.
+- **The first end rides on the item.** A linked striker can be handed to somebody else, dropped in a chest, or carried through the portal it holds; whoever strikes the second frame with it ties the pair. If the end it holds is mined out before it is used, the next strike makes it a plain striker again, holding that portal as its first end.
 - **Striking the same portal twice** says so and changes nothing, rather than spending the striker on a link from a place to itself.
 - **Striking a portal that already leads somewhere** re-aims it. The alternative is a portal nobody can repurpose without finding and breaking its far end first, which for an end in another dimension is a trip.
 - **Break either end and the link is gone.** Noticed on the way through rather than watched for: a portal whose partner has been mined out goes dark and leads nowhere until it is struck again.
@@ -87,22 +82,27 @@ The wiring is remembered against **you**, not the striker, so a hub with six way
 - **An ordinary portal never comes out of one of these.** Vanilla looks for the nearest portal on the far side to arrive through, and a struck portal is a nether portal to it, so walking through an ordinary portal near one used to send you out of somebody's linked portal. Struck portals are left out of that search; with only those in range, vanilla builds a new portal as it would anywhere.
 - **Ordinary portals go back the way they came.** A world of player portals is a world of portals near each other, so the mod turns on Pandorical's paired nether portals by default: each ordinary portal remembers the one its first traveller came out of, both ways round, and a new portal never comes out of one already paired with another: it gets a partner of its own, built on the far side if none is free. Struck portals are kept out of the pairing. An op can turn it off on Pandorical's own settings page ("Nether portals go back the way they came").
 - **Struck portals show where they lead.** With Pandorical's immersive portals turned on (an op's choice on Pandorical's settings page), a struck portal shows the far end of its own link through the swirl, the face you will come out of included.
-- **Lithium's faster portal search is switched off.** It replaces the search this mod keeps struck portals out of, and with both the server stops at startup, so the mod turns off that one Lithium option (`mixin.ai.poi.fast_portals`) itself; the rest of Lithium stays on and there is nothing to configure.
-- **Linked portals are on the minimap.** Each end of every linked pair shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap as a small square in the pair's colour, and on any other map that reads Pandorical's map markers, for everyone, as the portals themselves are. Needs Pandorical 15.47.0 or later on the server.
+- **Linked portals are on the minimap.** Each end of every linked pair shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap as a small square in the pair's colour, and on any other map that reads Pandorical's map markers, for everyone, as the portals themselves are.
 - **It is a real nether portal.** Not a block of this mod's own: lit by fire, repaired by vanilla, understood by every mod that has ever looked at one. A struck frame is a nether portal that was told where to go.
 
 ## Crafting
 
 An iron ingot and a lapis lazuli, shapeless: flint and steel's recipe with lapis in place of the flint.
 
-## Pandorical
+## For server owners
 
-Player Portals goes on the server only, and **Pandorical is required there and on every player's client**: the two strikers are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see Colour above).
+### Pandorical
 
-## Development
+Player Portals goes on the server only, and **Pandorical is required there and on every player's client**: the two strikers are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see Colour above). Linked portals on the minimap need Pandorical 15.47.0 or later on the server.
+
+### Lithium
+
+**Lithium's faster portal search is switched off.** It replaces the search this mod keeps struck portals out of, and with both the server stops at startup, so the mod turns off that one Lithium option (`mixin.ai.poi.fast_portals`) itself; the rest of Lithium stays on and there is nothing to configure.
+
+### Development
 
 Installing, the map of the source and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).

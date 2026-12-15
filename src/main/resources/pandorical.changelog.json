@@ -2,6 +2,7 @@
   "overview": [
     "One item: a striker that ties two obsidian frames to each other instead of to the map, so a portal comes out where you built it."
   ],
+  "group": "Getting around",
   "versions": {
     "1.1.13": [
       "Each end of a linked portal is on the minimap, in its pair's colour.",
