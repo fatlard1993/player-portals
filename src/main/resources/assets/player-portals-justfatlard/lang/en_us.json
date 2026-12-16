@@ -12,7 +12,7 @@
     "player-portals-justfatlard.striker.unsynced": "Unwired. Back to making pairs.",
     "player-portals-justfatlard.striker.spoke": "This portal now leads to the one you wired.",
     "item.player-portals-justfatlard.linked_striker": "Linked Striker",
-    "player-portals-justfatlard.linked_striker.holding": "Holding the portal at %s, %s, %s in the %s",
+    "player-portals-justfatlard.linked_striker.holding": "Holding the portal at %s, %s, %s in %s",
     "player-portals-justfatlard.striker.end_gone": "The end this striker held is gone. It holds this one now.",
     "item.player-portals-justfatlard.linked_striker.at": "Linked Striker (%s, %s, %s)"
 }

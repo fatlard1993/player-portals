@@ -81,6 +81,6 @@ public class LinkedStrikerItem extends PortalStrikerItem {
 		if (end == null) return;
 		lines.accept(Component.translatable("player-portals-justfatlard.linked_striker.holding",
 			end.pos().getX(), end.pos().getY(), end.pos().getZ(),
-			end.dimension().identifier().getPath()));
+			justfatlard.pandorical.api.WorldNames.of(end.dimension())));
 	}
 }
