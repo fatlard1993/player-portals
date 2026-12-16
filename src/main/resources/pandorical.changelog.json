@@ -4,6 +4,9 @@
   ],
   "group": "Getting around",
   "versions": {
+    "1.1.15": [
+      "A linked striker names the world its portal is in, as in the Nether, where it said in the the_nether."
+    ],
     "1.1.14": [
       "Sneak and strike a portal to make it a hub, and every frame you strike after that leads to it; a pair wears the name its striker was given on an anvil, and lights in one of the sixteen dye colours, which a dye changes."
     ],
