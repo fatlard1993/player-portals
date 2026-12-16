@@ -11,9 +11,6 @@
       "Each end of a linked portal is on the minimap, in its pair's colour.",
       "A linked portal leads nowhere while either end is in a sealed world like the spawn lobby, or for someone still waiting at the gate."
     ],
-    "1.1.12": [
-      "Runs on Minecraft 26.4."
-    ],
     "1.1.11": [
       "The portal striker is in the Tools and Utilities tab straight after the flint and steel, in place of a tab of its own."
     ],
