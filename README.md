@@ -4,6 +4,8 @@
 
 One item: a striker that ties two obsidian frames to each other instead of to the map.
 
+![An obsidian portal frame on open grass, its sheet lit cyan instead of nether purple, the colour its pair was struck in](screenshots/portal.jpg)
+
 ## What this mod does
 
 A nether portal does not go somewhere. It goes to whatever the game finds nearest a divided-by-eight coordinate, which is why a portal you built on purpose comes out somewhere you did not, and why linking two of them reliably is a job with a spreadsheet in it.
