@@ -1,5 +1,7 @@
 # Player Portals
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/player-portals"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 One item: a striker that ties two obsidian frames to each other instead of to the map.
 
 ## What This Mod Does
