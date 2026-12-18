@@ -4,13 +4,13 @@
 
 One item: a striker that ties two obsidian frames to each other instead of to the map.
 
-## What This Mod Does
+## What this mod does
 
 A nether portal does not go somewhere. It goes to whatever the game finds nearest a divided-by-eight coordinate, which is why a portal you built on purpose comes out somewhere you did not, and why linking two of them reliably is a job with a spreadsheet in it.
 
 A **Portal Striker**, flint and steel with lapis where the flint was, answers the question directly. Strike one frame, walk to another, strike that. The two now lead to each other, and the striker is spent.
 
-## Using One
+## Using one
 
 1. Build two portal frames, wherever you want them.
 2. Strike the first. It lights, near black, and the striker in your hand becomes a **Linked Striker** holding that end. Unnamed, it carries the portal's coordinates in its name; named on an anvil, it keeps the name, and hovering it says where it points either way.
@@ -28,8 +28,6 @@ An already-lit portal can be struck too, and usually is: the far end is often on
 
 Name a striker on an anvil before you use it and the pair it makes wears that name, hanging in the top-middle of both portals. Leave it unnamed and there is no sign, which is most of them.
 
-Both ends, again: the striker carried one name and what it named was the pair.
-
 **Renaming needs no second striker.** Name a name tag on an anvil and right-click either frame with it, the same gesture a dye uses. Both signs change together and the tag is spent. An unnamed name tag does nothing here, exactly as it does nothing to a cow.
 
 The sign is a vanilla text display, readable from either side of the frame. A portal you cannot read is a portal you have to walk into to identify, and that is exactly the trip the name saves.
@@ -42,13 +40,13 @@ A struck portal waiting for its other half is **nearly black**: it does not go a
 
 Tying the pair lights both ends in **one colour, picked at random** from the sixteen dyes, so the colour you were handed is always one you could have chosen, and one you can match on another pair with a dye. Two pairs can come out the same colour; a dye tells them apart. **Right-click either frame with a dye** to choose a different one; both ends change together, because the colour names the pair rather than the door.
 
-Dye and name tags both want a **finished pair**. A struck end still waiting for its other half is near black on purpose and takes its colour and name the moment it is tied, so anything chosen for it beforehand would be overwritten by the strike that finished it.
+Dye and name tags both want a **finished pair**: a struck end still waiting for its other half takes its colour and name the moment it is tied.
 
 Untying a pair takes the colour with it. A portal that leads nowhere has nothing to be the colour of.
 
 Portals nobody struck keep vanilla's purple.
 
-## Festering, Where Festering Portal Is Installed
+## Festering, where Festering Portal is installed
 
 Build a player portal out of **crying obsidian** and it leaks, but what leaks through is the place on the other side of it, not the nether.
 
@@ -74,14 +72,14 @@ Spokes take the hub's colour and name, because what a spoke is for is arriving a
 
 The wiring is remembered against **you**, not the striker, so a hub with six ways in is one sneak-strike and six strikes rather than six of each.
 
-## Details Worth Knowing
+## Details worth knowing
 
 - **The first end rides on the item.** A linked striker can be handed to somebody else, dropped in a chest, or carried through the portal it holds; whoever strikes the second frame with it ties the pair. If the end it holds is mined out before it is used, the next strike makes it a plain striker again, holding that portal as its first end.
 - **Striking the same portal twice** says so and changes nothing, rather than spending the striker on a link from a place to itself.
 - **Striking a portal that already leads somewhere** re-aims it. The alternative is a portal nobody can repurpose without finding and breaking its far end first, which for an end in another dimension is a trip.
 - **Break either end and the link is gone.** Noticed on the way through rather than watched for: a portal whose partner has been mined out goes dark and leads nowhere until it is struck again.
 - **Everything untouched is untouched.** An ordinary nether portal is still an ordinary nether portal, including every one that existed before this was installed. Only a portal a striker has touched is one of these.
-- **An ordinary portal never comes out of one of these.** Vanilla looks for the nearest portal on the far side to arrive through, and a struck portal is a nether portal to it, so walking through an ordinary portal near one used to send you out of somebody's linked portal. Struck portals are left out of that search; with only those in range, vanilla builds a new portal as it would anywhere.
+- **An ordinary portal never comes out of one of these.** Vanilla looks for the nearest portal on the far side to arrive through, and a struck portal is a nether portal to it, so walking through an ordinary portal near one would send you out of somebody's linked portal. Struck portals are left out of that search; with only those in range, vanilla builds a new portal as it would anywhere.
 - **Ordinary portals go back the way they came.** A world of player portals is a world of portals near each other, so the mod turns on Pandorical's paired nether portals by default: each ordinary portal remembers the one its first traveller came out of, both ways round, and a new portal never comes out of one already paired with another: it gets a partner of its own, built on the far side if none is free. Struck portals are kept out of the pairing. An op can turn it off on Pandorical's own settings page ("Nether portals go back the way they came").
 - **Struck portals show where they lead.** With Pandorical's immersive portals turned on (an op's choice on Pandorical's settings page), a struck portal shows the far end of its own link through the swirl, the face you will come out of included.
 - **Linked portals are on the minimap.** Each end of every linked pair shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap as a small square in the pair's colour, and on any other map that reads Pandorical's map markers, for everyone, as the portals themselves are.
@@ -95,7 +93,7 @@ An iron ingot and a lapis lazuli, shapeless: flint and steel's recipe with lapis
 
 ### Pandorical
 
-Player Portals goes on the server only, and **Pandorical is required there and on every player's client**: the two strikers are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see Colour above). Linked portals on the minimap need Pandorical 15.47.0 or later on the server.
+Player Portals goes on the server only, beside [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the two strikers are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see Colour above).
 
 ### Lithium
 
