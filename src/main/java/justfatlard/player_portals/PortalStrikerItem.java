@@ -1,9 +1,6 @@
 package justfatlard.player_portals;
 
-import java.util.Optional;
-
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -14,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.PortalShape;
 
 /**
  * The striker: lights a frame and becomes a {@link LinkedStrikerItem} holding it; that one,
@@ -53,14 +49,13 @@ public class PortalStrikerItem extends Item {
 			return sync(serverLevel, player, inside);
 		}
 
-		PortalAnchor anchor = strike(serverLevel, inside);
+		PortalAnchor anchor = FrameStriking.light(serverLevel, inside);
 		if (anchor == null) {
 			player.sendSystemMessage(Component.translatable("player-portals-justfatlard.striker.no_frame"));
 			return InteractionResult.FAIL;
 		}
 
-		serverLevel.playSound(null, inside, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
-			1.0F, serverLevel.getRandom().nextFloat() * 0.4F + 0.8F);
+		FrameStriking.playStrike(serverLevel, inside);
 
 		PortalRegistry registry = PortalRegistry.get(serverLevel.getServer());
 
@@ -77,8 +72,7 @@ public class PortalStrikerItem extends Item {
 		if (held == null) {
 			// The first end. The portal is ours from here and dark until it leads somewhere,
 			// and the striker in the hand becomes the one that is carrying it.
-			registry.strike(anchor);
-			PortalColors.broadcast(serverLevel.getServer(), anchor, PortalColors.UNPAIRED);
+			FrameStriking.first(serverLevel.getServer(), registry, anchor);
 			becomeLinked(player, context.getHand(), striking, LinkedStrikerItem.holding(anchor, striking));
 			player.sendSystemMessage(Component.translatable("player-portals-justfatlard.striker.first_end"));
 			return InteractionResult.SUCCESS;
@@ -91,46 +85,29 @@ public class PortalStrikerItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 
-		ServerLevel heldLevel = serverLevel.getServer().getLevel(held.dimension());
-		if (heldLevel == null
-				|| !heldLevel.getBlockState(held.pos()).is(net.minecraft.world.level.block.Blocks.NETHER_PORTAL)) {
+		if (!FrameStriking.stands(serverLevel.getServer(), held)) {
 			// The end it was carrying has been mined out since. Back to a plain striker, holding
 			// this portal as its first end instead: the walk here was not for nothing.
-			registry.strike(anchor);
-			PortalColors.broadcast(serverLevel.getServer(), anchor, PortalColors.UNPAIRED);
+			FrameStriking.first(serverLevel.getServer(), registry, anchor);
 			becomeLinked(player, context.getHand(), striking,
 				LinkedStrikerItem.holding(anchor, LinkedStrikerItem.unlinked(striking)));
 			player.sendSystemMessage(Component.translatable("player-portals-justfatlard.striker.end_gone"));
 			return InteractionResult.SUCCESS;
 		}
 
-		// A colour off the dye palette, so the one chance hands you gave you is always a colour
-		// you could have chosen yourself, and always one the portal beside it can be told from.
-		int argb = PortalColors.random(serverLevel.getRandom());
-
 		// Whatever the striker was called on the anvil. Naming one is optional and most will not
 		// be; a pair with no name simply has no sign over it.
 		Component named = striking.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
 		String name = named == null ? null : named.getString();
 
-		registry.tie(held, anchor, argb, name);
-
-		PortalColors.broadcast(serverLevel.getServer(), held, argb);
-		PortalColors.broadcast(serverLevel.getServer(), anchor, argb);
-		PortalSigns.raise(serverLevel.getServer(), registry, held, name);
-		PortalSigns.raise(serverLevel.getServer(), registry, anchor, name);
-
-		// Crying obsidian in the frame means this end leaks, and what it leaks is the other end.
-		// Only now, at the tie: before it there is no other end to leak.
-		fester(serverLevel, held, anchor);
-		fester(serverLevel, anchor, held);
+		FrameStriking.tie(serverLevel.getServer(), registry, held, anchor, name);
 
 		// Spent outright, creative or not. consume() lets a creative player keep it, which is
 		// right for flint and wrong here: a linked striker holds one particular end, and one
 		// that survives the tie is still pointing at a portal that is now tied to something.
 		striking.shrink(1);
 
-		serverLevel.playSound(null, inside, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.4F, 1.6F);
+		FrameStriking.playLink(serverLevel, inside);
 		player.sendSystemMessage(Component.translatable("player-portals-justfatlard.striker.linked"));
 
 		return InteractionResult.SUCCESS;
@@ -197,60 +174,12 @@ public class PortalStrikerItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 
-		registry.point(anchor, hub);
-
-		// A spoke has a far end like any other portal, so crying obsidian in its frame leaks the
-		// hub's country the same way a tied pair's does.
-		fester(level, anchor, hub);
-
-		Integer colour = registry.colourOf(anchor);
-		if (colour != null) PortalColors.broadcast(level.getServer(), anchor, colour);
-		PortalSigns.raise(level.getServer(), registry, anchor, registry.nameOf(anchor));
-
+		FrameStriking.spoke(level.getServer(), registry, anchor, hub);
 		striking.consume(1, player);
 
-		level.playSound(null, inside, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.4F, 1.6F);
+		FrameStriking.playLink(level, inside);
 		player.sendSystemMessage(Component.translatable("player-portals-justfatlard.striker.spoke"));
 
 		return InteractionResult.SUCCESS;
-	}
-
-	/**
-	 * Hand this end to festering-portal, if it is installed and there is anything to leak.
-	 *
-	 * <p>Three things have to be true. The frame has to be crying, or nothing leaks at all. The
-	 * end has to be in the overworld, which is the only place festering-portal spreads anything -
-	 * a nether-side portal registered here would sit in its records forever and never tick. And
-	 * the two ends have to be different sorts of place: a portal from one plain to another has
-	 * nothing to spread, and corrupting ground into itself is an effect nobody would ever see.
-	 */
-	private static void fester(ServerLevel level, PortalAnchor end, PortalAnchor other) {
-		if (!end.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return;
-		if (!FesteringPalette.mismatched(level.getServer(), end, other)) return;
-
-		ServerLevel where = level.getServer().getLevel(end.dimension());
-		if (where == null) return;
-
-		int crying = justfatlard.player_portals.integration.FesteringPortals
-			.cryingObsidianIn(where, end.pos());
-		justfatlard.player_portals.integration.FesteringPortals.begin(where, end.pos(), crying);
-	}
-
-	/**
-	 * The portal at this spot, lighting the frame first if it is dark.
-	 *
-	 * @return its anchor, or null if there is no frame here to be a portal
-	 */
-	private static PortalAnchor strike(ServerLevel level, BlockPos inside) {
-		PortalAnchor lit = PortalAnchor.of(level, inside);
-		if (lit != null) return lit;
-
-		// X first and Z as the fallback, which is what findEmptyPortalShape does with the axis
-		// it is handed: the same call vanilla's fire makes when it lands inside a frame.
-		Optional<PortalShape> shape = PortalShape.findEmptyPortalShape(level, inside, Direction.Axis.X);
-		if (shape.isEmpty()) return null;
-
-		shape.get().createPortalBlocks(level);
-		return PortalAnchor.of(level, inside);
 	}
 }

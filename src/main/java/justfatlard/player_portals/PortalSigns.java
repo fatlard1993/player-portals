@@ -111,11 +111,14 @@ public final class PortalSigns {
 	public static void takeDown(net.minecraft.server.MinecraftServer server, PortalRegistry registry,
 			PortalAnchor portal) {
 		for (PortalAnchor end : new PortalAnchor[] {portal, registry.partnerOf(portal)}) {
-			if (end == null) continue;
-
-			ServerLevel where = server.getLevel(end.dimension());
-			if (where != null) remove(where, registry.signOf(end));
+			if (end != null) takeDownOne(server, registry, end);
 		}
+	}
+
+	/** Discard the sign on this end alone, for a spoke leaving a hub that keeps its own. */
+	static void takeDownOne(net.minecraft.server.MinecraftServer server, PortalRegistry registry, PortalAnchor end) {
+		ServerLevel where = server.getLevel(end.dimension());
+		if (where != null) remove(where, registry.signOf(end));
 	}
 
 	/**
