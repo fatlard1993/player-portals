@@ -2,7 +2,7 @@
 
 <a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/player-portals"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
-One item: a striker that ties two obsidian frames to each other instead of to the map.
+Portals that go where you say: a striker that ties two obsidian frames to each other instead of to the map, and arrows that open a way between wherever two of them land.
 
 ![An obsidian portal frame on open grass, its sheet lit cyan instead of nether purple, the colour its pair was struck in](screenshots/portal.jpg)
 
@@ -12,7 +12,7 @@ A nether portal does not go somewhere. It goes to whatever the game finds neares
 
 A **Portal Striker**, flint and steel with lapis where the flint was, answers the question directly. Strike one frame, walk to another, strike that. The two now lead to each other, and the striker is spent.
 
-## Using one
+## Using a striker
 
 1. Build two portal frames, wherever you want them.
 2. Strike the first. It lights, near black, and the striker in your hand becomes a **Linked Striker** holding that end. Unnamed, it carries the portal's coordinates in its name; named on an anvil, it keeps the name, and hovering it says where it points either way.
@@ -28,9 +28,20 @@ Either end takes you to the other. **Any mix of dimensions**: overworld to nethe
 - **Break either end and the link is gone.** **Everything untouched is untouched**: an ordinary nether portal is still an ordinary nether portal.
 - **Crafting**: an iron ingot and a lapis lazuli, shapeless.
 
+## Portal arrows
+
+![Two brick walls on a lawn, a cyan whirlpool of a portal on each, and two pigs walking away from the one on the right](screenshots/arrow-portals.jpg)
+
+Shoot a **portal arrow** at a wall, then another somewhere else. Where each lands a portal opens, no frame needed, and the two lead to each other for **a minute**. Walls, floors and ceilings all take one. Your speed goes through with you, so a long drop into a floor comes out of a wall as a long throw.
+
+- **Shot at an obsidian frame**, the arrow does what a striker does: lights it, and a second frame shot is linked to the first **for good**.
+- **Nothing is broken or built.** A temporary portal lies on the wall and leaves it as it was. An arrow with no room for a portal just lands, still good to shoot.
+- **Crafting**: an ender pearl, a lapis lazuli and four arrows make four, shapeless.
+
 ## Learn more
 
 - [Details worth knowing](docs/details.md): where you come out, striking a lit portal, a struck portal waiting for its pair, the linked striker, re-aiming, ordinary portals, the minimap, and the recipe.
+- [Portal arrows](docs/arrows.md): where a portal opens, how long it lasts, what goes through, and mixing arrows with frames.
 - [Names and colour](docs/names-and-colour.md): naming and renaming a pair, its sign, and its colour.
 - [Hubs](docs/hubs.md): many portals leading one way to one.
 - [Festering, where Festering Portal is installed](docs/festering.md): a crying-obsidian player portal leaks the far end's country.
@@ -39,7 +50,9 @@ Either end takes you to the other. **Any mix of dimensions**: overworld to nethe
 
 ### Pandorical
 
-Player Portals goes on the server only, beside [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the two strikers are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see [Names and colour](docs/names-and-colour.md)).
+Player Portals goes on the server only, beside [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the strikers and the arrow are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see [Names and colour](docs/names-and-colour.md)). An arrow's portal is a vanilla item display, never saved with the world: a server that stops, or crashes, comes back with none.
+
+How long arrows' portals last is on Pandorical's settings page, for ops.
 
 ### Lithium
 

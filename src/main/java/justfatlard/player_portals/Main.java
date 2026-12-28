@@ -5,6 +5,7 @@ import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -33,6 +34,13 @@ public class Main implements ModInitializer {
 	/** A striker carrying its first end. Never crafted: a plain striker becomes one. */
 	public static final LinkedStrikerItem LINKED_STRIKER = new LinkedStrikerItem(
 		new Item.Properties().stacksTo(1).setId(LINKED_STRIKER_KEY)
+	);
+
+	public static final Identifier PORTAL_ARROW_ID = Identifier.fromNamespaceAndPath(MOD_ID, "portal_arrow");
+	public static final ResourceKey<Item> PORTAL_ARROW_KEY = ResourceKey.create(Registries.ITEM, PORTAL_ARROW_ID);
+
+	public static final PortalArrowItem PORTAL_ARROW = new PortalArrowItem(
+		new Item.Properties().setId(PORTAL_ARROW_KEY).dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)
 	);
 
 	/** Vanilla's portal colour over the grey texture; printed by generate_textures.py. */
@@ -64,7 +72,11 @@ public class Main implements ModInitializer {
 			PandoricalApi.content().registerItem(MOD_ID + ":linked_striker", new ItemRegistration()
 				.maxStackSize(1)
 				.model(MOD_ID + ":item/linked_striker"));
+			PandoricalApi.content().registerItem(MOD_ID + ":portal_arrow", new ItemRegistration()
+				.maxStackSize(64)
+				.model(MOD_ID + ":item/portal_arrow"));
 			PandoricalApi.content().registerModAssets(MOD_ID);
+			ArrowSettings.register();
 
 			// A nether portal's model carries no tint index, so nothing can colour it as vanilla
 			// ships it. The scan above also sends assets/minecraft/models/block/nether_portal_ns and
@@ -81,12 +93,18 @@ public class Main implements ModInitializer {
 		Registry.register(BuiltInRegistries.ITEM, PORTAL_STRIKER_ID, PORTAL_STRIKER);
 		Registry.register(BuiltInRegistries.ITEM, LINKED_STRIKER_ID, LINKED_STRIKER);
 
+		Registry.register(BuiltInRegistries.ITEM, PORTAL_ARROW_ID, PORTAL_ARROW);
+
 		// Beside the flint and steel it is the portal-lighting cousin of. The linked striker stays
 		// out: it is a striker carrying a first end, never handed out blank.
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->
 			output.insertAfter(Items.FLINT_AND_STEEL, PORTAL_STRIKER));
 
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output ->
+			output.insertAfter(Items.SPECTRAL_ARROW, PORTAL_ARROW));
+
 		PortalMarking.register();
+		OpenPortals.register();
 
 		// Nothing about a colour survives a reconnect, so every one is stated again on the way in,
 		// and again per chunk as the far ones come into range.
@@ -99,7 +117,10 @@ public class Main implements ModInitializer {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
 			PortalColors::paintArrived);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(
-			server -> PortalColors.forgetArrived());
+			server -> {
+				PortalColors.forgetArrived();
+				PortalArrows.forget();
+			});
 
 		LOGGER.info("Loaded (server-side with Pandorical)");
 	}

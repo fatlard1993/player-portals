@@ -38,7 +38,7 @@ public final class PortalLinks {
 	private static final boolean SEALS = PandoricalVersion.atLeast("15.46.0");
 
 	/** Whether this world is closed to everything from outside, as the mod it belongs to tells Pandorical. */
-	private static boolean sealed(ServerLevel level) {
+	static boolean sealed(ServerLevel level) {
 		return SEALS && justfatlard.pandorical.api.PandoricalApi.realms().has(level, justfatlard.pandorical.api.RealmApi.Trait.SEALED);
 	}
 
@@ -50,7 +50,7 @@ public final class PortalLinks {
 	 * (spawn-lock's pen, which can stand at the world spawn, in no realm at all) or in a sealed
 	 * world. Only players are held; any other entity goes on as before.
 	 */
-	private static boolean closed(Entity entity) {
+	static boolean closed(Entity entity) {
 		return CLOSES && entity instanceof net.minecraft.server.level.ServerPlayer player && isClosed(player);
 	}
 
@@ -72,7 +72,8 @@ public final class PortalLinks {
 
 		PortalRegistry registry = PortalRegistry.get(level.getServer());
 		PortalAnchor there = registry.partnerOf(here);
-		if (there == null) return null;
+		// Tied to nothing, it may still be one end of an arrow's pair for as long as that lasts.
+		if (there == null) return OpenPortals.outOfFrame(level, here, entity);
 
 		ServerLevel destination = level.getServer().getLevel(there.dimension());
 		if (destination == null) return null;
@@ -92,12 +93,20 @@ public final class PortalLinks {
 			// holds any more is an entity nobody can discard.
 			PortalSigns.takeDown(level.getServer(), registry, here);
 			registry.untie(here);
-			PortalColors.broadcast(level.getServer(), here, PortalColors.UNPAIRED);
-			return null;
+			PortalColors.broadcast(level.getServer(), here, OpenPortals.colourOf(here));
+			return OpenPortals.outOfFrame(level, here, entity);
 		}
 
 		BlockState entry = level.getBlockState(pos);
-		Direction.Axis from = entry.hasProperty(NetherPortalBlock.AXIS) ? entry.getValue(NetherPortalBlock.AXIS) : null;
+		return arriveAt(destination, there, entity,
+			entry.hasProperty(NetherPortalBlock.AXIS) ? entry.getValue(NetherPortalBlock.AXIS) : null);
+	}
+
+	/**
+	 * Out of this standing portal, for a traveller who went in through a sheet along {@code from},
+	 * or through something with no axis to speak of when that is null.
+	 */
+	static TeleportTransition arriveAt(ServerLevel destination, PortalAnchor there, Entity entity, Direction.Axis from) {
 		TeleportTransition outside = infrontOf(destination, there, entity, from);
 		if (outside != null) return outside;
 

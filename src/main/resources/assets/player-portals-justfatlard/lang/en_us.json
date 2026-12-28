@@ -14,5 +14,15 @@
     "item.player-portals-justfatlard.linked_striker": "Linked Striker",
     "player-portals-justfatlard.linked_striker.holding": "Holding the portal at %s, %s, %s in %s",
     "player-portals-justfatlard.striker.end_gone": "The end this striker held is gone. It holds this one now.",
-    "item.player-portals-justfatlard.linked_striker.at": "Linked Striker (%s, %s, %s)"
+    "item.player-portals-justfatlard.linked_striker.at": "Linked Striker (%s, %s, %s)",
+    "item.player-portals-justfatlard.portal_arrow": "Portal Arrow",
+    "player-portals-justfatlard.arrow.hint": "Shoot two: where they land, a way between",
+    "player-portals-justfatlard.arrow.first": "One end is open. Shoot another to join them.",
+    "player-portals-justfatlard.arrow.first_frame": "This frame is lit and waiting. Shoot another to link them.",
+    "player-portals-justfatlard.arrow.tied": "The two frames now lead to each other. The other is at %s, %s, %s.",
+    "player-portals-justfatlard.arrow.frame_and_open": "Open to this frame for now. Shoot another frame to link it for good.",
+    "player-portals-justfatlard.arrow.opened_to_frame": "Open for now to your frame at %s, %s, %s.",
+    "player-portals-justfatlard.arrow.no_room": "No room for a portal there. The arrow is still good.",
+    "player-portals-justfatlard.arrow.not_here": "No portal may open there. The arrow is still good.",
+    "player-portals-justfatlard.arrow.no_way_out": "Something is in the way on the far side."
 }

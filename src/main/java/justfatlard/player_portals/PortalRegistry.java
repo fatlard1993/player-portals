@@ -59,7 +59,7 @@ public final class PortalRegistry extends SavedData {
 	}
 
 	private record Stored(List<Pair> pairs, List<Pending> pending, List<Painted> colours,
-			List<Named> names, List<Pending> synced, List<PortalAnchor> struck) {
+			List<Named> names, List<Pending> synced, List<PortalAnchor> struck, List<Pending> shot) {
 		static final Codec<Stored> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Pair.CODEC.listOf().fieldOf("pairs").forGetter(Stored::pairs),
 			// Still read, never written: the first end used to be held against the player, and a
@@ -72,7 +72,9 @@ public final class PortalRegistry extends SavedData {
 			// Optional with an empty default, so a world saved before hubs existed still loads.
 			Pending.CODEC.listOf().optionalFieldOf("synced", List.of()).forGetter(Stored::synced),
 			// Every portal a striker has ever touched. Optional for the same reason as the rest.
-			PortalAnchor.CODEC.listOf().optionalFieldOf("struck", List.of()).forGetter(Stored::struck)
+			PortalAnchor.CODEC.listOf().optionalFieldOf("struck", List.of()).forGetter(Stored::struck),
+			// The frame each player's last portal arrow lit, still waiting for the next one.
+			Pending.CODEC.listOf().optionalFieldOf("shot", List.of()).forGetter(Stored::shot)
 		).apply(instance, Stored::new));
 	}
 
@@ -90,6 +92,7 @@ public final class PortalRegistry extends SavedData {
 	 */
 	private final java.util.Set<PortalAnchor> struck = new java.util.HashSet<>();
 	private final Map<UUID, PortalAnchor> synced = new HashMap<>();
+	private final Map<UUID, PortalAnchor> shot = new HashMap<>();
 	private final Map<PortalAnchor, Integer> colours = new HashMap<>();
 	private final Map<PortalAnchor, String> names = new HashMap<>();
 	private final Map<PortalAnchor, UUID> signs = new HashMap<>();
@@ -162,6 +165,22 @@ public final class PortalRegistry extends SavedData {
 	public void syncTo(UUID player, PortalAnchor hub) {
 		this.synced.put(player, hub);
 		this.setDirty();
+	}
+
+	/**
+	 * The frame this player's portal arrow lit first, or null if they have none waiting. Against the
+	 * player, as the arrow that lit it is spent and there is no item left to carry it.
+	 */
+	public PortalAnchor shotBy(UUID player) {
+		return this.shot.get(player);
+	}
+
+	public void rememberShot(UUID player, PortalAnchor frame) {
+		if (!frame.equals(this.shot.put(player, frame))) this.setDirty();
+	}
+
+	public void forgetShot(UUID player) {
+		if (this.shot.remove(player) != null) this.setDirty();
 	}
 
 	public void unsync(UUID player) {
@@ -285,6 +304,7 @@ public final class PortalRegistry extends SavedData {
 		registry.struck.addAll(stored.struck());
 		for (Painted painted : stored.colours()) registry.colours.put(painted.anchor(), painted.argb());
 		for (Pending held : stored.synced()) registry.synced.put(held.player(), held.anchor());
+		for (Pending held : stored.shot()) registry.shot.put(held.player(), held.anchor());
 		for (Named named : stored.names()) {
 			registry.names.put(named.anchor(), named.name());
 			named.sign().ifPresent(sign -> registry.signs.put(named.anchor(), sign));
@@ -308,6 +328,9 @@ public final class PortalRegistry extends SavedData {
 		List<Pending> synced = registry.synced.entrySet().stream()
 			.map(entry -> new Pending(entry.getKey(), entry.getValue()))
 			.toList();
-		return new Stored(pairs, List.of(), colours, names, synced, List.copyOf(registry.struck));
+		List<Pending> shot = registry.shot.entrySet().stream()
+			.map(entry -> new Pending(entry.getKey(), entry.getValue()))
+			.toList();
+		return new Stored(pairs, List.of(), colours, names, synced, List.copyOf(registry.struck), shot);
 	}
 }

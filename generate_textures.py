@@ -15,6 +15,7 @@ Usage: python3 generate_textures.py [path/to/minecraft.jar]
 """
 
 import glob
+import math
 import os
 import struct
 import sys
@@ -28,6 +29,11 @@ BLOCKS = os.path.join(HERE, "src/main/resources/assets/player-portals-justfatlar
 GREY_PORTAL = os.path.join(BLOCKS, "nether_portal_grey.png")
 OUT = os.path.join(ITEMS, "portal_striker.png")
 LINKED_OUT = os.path.join(ITEMS, "linked_striker.png")
+ARROW_OUT = os.path.join(ITEMS, "portal_arrow.png")
+OPEN_SHEET = os.path.join(ITEMS, "open_portal_sheet.png")
+OPEN_RIM = os.path.join(ITEMS, "open_portal_rim.png")
+OPEN_FRAMES = 32
+OPEN_SHADES = [80, 110, 142, 178, 214, 250]
 
 # Where the sparks fly off a linked striker: above the steel, where striking it would throw them.
 # A linked striker is a striker that has been struck once, and it should look like one.
@@ -308,6 +314,85 @@ def build_grey_portal():
     return grey, fallback
 
 
+# A loop of portal light round an arrow's shaft, behind the head: L lit, D its far side in shadow.
+LOOP = [
+    ".LLL.",
+    "L...D",
+    "L...D",
+    "L...D",
+    ".DDD.",
+]
+LOOP_LEFT, LOOP_TOP = 7, 4
+
+
+def build_arrow():
+    """Vanilla's arrow with a lapis head, as the striker has lapis for flint, through a loop of portal."""
+    rows = [list(row) for row in vanilla("item/arrow.png")[:16]]
+    blues = tones("block/lapis_block.png", keep=6)
+    head = [(x, y) for y in range(8) for x in range(10, 16) if rows[y][x][3] and is_grey(rows[y][x])]
+    lo = min(luminance(rows[y][x]) for x, y in head)
+    hi = max(luminance(rows[y][x]) for x, y in head)
+    for x, y in head:
+        t = (luminance(rows[y][x]) - lo) / (hi - lo) if hi > lo else 0
+        rows[y][x] = blues[round(t * (len(blues) - 1))][:3] + (255,)
+    purples = tones("block/nether_portal.png")
+    shades = {"L": purples[-1][:3] + (255,), "D": purples[0][:3] + (255,)}
+    for dy, row in enumerate(LOOP):
+        for dx, key in enumerate(row):
+            x, y = LOOP_LEFT + dx, LOOP_TOP + dy
+            # The near side crosses over the shaft and the far side goes behind it.
+            if key == "L" or (key == "D" and not rows[y][x][3]):
+                rows[y][x] = shades[key]
+    return rows
+
+
+def is_grey(px):
+    return max(px[:3]) - min(px[:3]) < 24
+
+
+def oval(x, y):
+    """How far out this pixel of a 16 by 32 oval is: under one is inside it."""
+    return ((x - 7.5) / 8) ** 2 + ((y - 15.5) / 16) ** 2
+
+
+def build_open_portal():
+    """What an arrow opens: an oval whirlpool, turning, and a bright rim over its edge.
+
+    Drawn to the oval and not cut from the game's portal: that is a square tile, and two of them end
+    to end read as a carved face. Two textures and not one, as the two are tinted apart: the rim
+    wears the pair's colour from the first shot, and the sheet stays dark until it leads somewhere.
+    """
+    sheet = []
+    for frame in range(OPEN_FRAMES):
+        for y in range(32):
+            row = []
+            for x in range(16):
+                if oval(x, y) > 0.86:
+                    row.append(CLEAR)
+                    continue
+                across, down = (x - 7.5) / 8, (y - 15.5) / 16
+                out = math.hypot(across, down)
+                # Two arms winding inward, a half turn a loop, so the last frame runs into the first.
+                arm = math.sin(2 * math.atan2(down, across) + 9 * math.sqrt(out) - 2 * math.pi * frame / OPEN_FRAMES)
+                grain = ((x * 7 + y * 13 + x * y * 3) % 11 - 5) / 40
+                depth = 0.42 + 0.3 * out + 0.3 * arm + grain
+                light = OPEN_SHADES[max(0, min(len(OPEN_SHADES) - 1, int(depth * len(OPEN_SHADES))))]
+                row.append((light, light, light, 235))
+            sheet.append(row)
+    rim = []
+    for y in range(32):
+        row = []
+        for x in range(16):
+            d = oval(x, y)
+            if d > 1 or d < 0.66:
+                row.append(CLEAR)
+                continue
+            light = 255 if d > 0.8 else 205
+            row.append((light, light, light, 255))
+        rim.append(row)
+    return sheet, rim
+
+
 if __name__ == "__main__":
     grey, fallback = build_grey_portal()
     write_png(GREY_PORTAL, grey)
@@ -318,3 +403,9 @@ if __name__ == "__main__":
     assert len(sprite) == 16 and len(sprite[0]) == 16, "item sprites are 16x16"
     write_png(OUT, sprite)
     write_png(LINKED_OUT, build_linked(sprite))
+    write_png(ARROW_OUT, build_arrow())
+    sheet, rim = build_open_portal()
+    write_png(OPEN_SHEET, sheet)
+    write_png(OPEN_RIM, rim)
+    with open(OPEN_SHEET + ".mcmeta", "w") as f:
+        f.write('{\n  "animation": {\n    "width": 16,\n    "height": 32,\n    "frametime": 2\n  }\n}\n')

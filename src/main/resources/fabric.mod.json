@@ -3,7 +3,7 @@
   "id": "player-portals-justfatlard",
   "version": "${version}",
   "name": "Player Portals",
-  "description": "A striker that lights two obsidian frames and ties them to each other instead of to the map",
+  "description": "A striker that lights two obsidian frames and ties them to each other instead of to the map, and arrows that open portals where they land",
   "authors": [
     "justfatlard"
   ],

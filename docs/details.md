@@ -20,4 +20,6 @@ An already-lit portal can be struck too, and usually is: the far end is often on
 
 ## Crafting
 
-An iron ingot and a lapis lazuli, shapeless: flint and steel's recipe with lapis in place of the flint.
+A Portal Striker is an iron ingot and a lapis lazuli, shapeless: flint and steel's recipe with lapis in place of the flint.
+
+Four [portal arrows](arrows.md) are an ender pearl, a lapis lazuli and four arrows, shapeless.

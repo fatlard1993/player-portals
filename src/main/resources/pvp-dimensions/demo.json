@@ -5,7 +5,8 @@
     "icon": "player-portals-justfatlard:portal_striker",
     "about": [
       "A striker that ties two obsidian portal frames to each other instead of to the map.",
-      "Build two frames a good walk apart, strike one, strike the other with the linked striker, then step through, and right-click a frame with a dye to colour the pair."
+      "Build two frames a good walk apart, strike one, strike the other with the linked striker, then step through, and right-click a frame with a dye to colour the pair.",
+      "Then take the bow: two portal arrows open a way between wherever they land."
     ]
   },
   "pvp_preset": 1,
@@ -22,8 +23,9 @@
       {"slot": 2, "item": {"id": "player-portals-justfatlard:portal_striker", "count": 1}},
       {"slot": 3, "item": {"id": "minecraft:red_dye", "count": 4}},
       {"slot": 4, "item": {"id": "minecraft:light_blue_dye", "count": 4}},
-      {"slot": 5, "item": {"id": "minecraft:lime_dye", "count": 4}},
+      {"slot": 5, "item": {"id": "minecraft:bow", "count": 1}},
       {"slot": 6, "item": {"id": "minecraft:diamond_pickaxe", "count": 1}},
+      {"slot": 9, "item": {"id": "player-portals-justfatlard:portal_arrow", "count": 32}},
       {"slot": 7, "item": {"id": "minecraft:cobblestone", "count": 32}},
       {"slot": 8, "item": {"id": "minecraft:bread", "count": 8}}
     ],
