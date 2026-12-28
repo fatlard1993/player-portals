@@ -4,6 +4,11 @@
   ],
   "group": "Getting around",
   "versions": {
+    "1.1.18": [
+      "A linked portal struck again lets go of its old link cleanly: the old name comes down from both ends, and the end left behind goes dark.",
+      "Portal arrows: shoot two, and where they land a pair of portals opens between them for a minute; shoot obsidian frames, and they are lit and linked for good.",
+      "The portals an arrow opens look like the game's own: square, two blocks tall, with the same swirl a lit frame has."
+    ],
     "1.1.15": [
       "A linked striker names the world its portal is in, as in the Nether, where it said in the the_nether."
     ],
