@@ -51,4 +51,4 @@ A vanilla nether portal's model carries no tint index, so nothing can colour it 
 ## Art
 
 `generate_icon.py` and `generate_textures.py` cut the mod's icon, the striker and arrow sprites, the
-oval an arrow opens and the grey portal texture the tint paints over out of the vanilla jar. Both are deterministic; re-run either after a Minecraft version bump.
+portal an arrow opens and the grey portal texture the tint paints over out of the vanilla jar. Both are deterministic; re-run either after a Minecraft version bump.

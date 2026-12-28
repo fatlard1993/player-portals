@@ -30,7 +30,7 @@ Either end takes you to the other. **Any mix of dimensions**: overworld to nethe
 
 ## Portal arrows
 
-![Two brick walls on a lawn, a cyan whirlpool of a portal on each, and two pigs walking away from the one on the right](screenshots/arrow-portals.jpg)
+![Two brick walls on a lawn, a cyan portal two blocks tall on each, and a pig stepping out of the one on the right](screenshots/arrow-portals.jpg)
 
 Shoot a **portal arrow** at a wall, then another somewhere else. Where each lands a portal opens, no frame needed, and the two lead to each other for **a minute**. Walls, floors and ceilings all take one. Your speed goes through with you, so a long drop into a floor comes out of a wall as a long throw.
 

@@ -15,7 +15,6 @@ Usage: python3 generate_textures.py [path/to/minecraft.jar]
 """
 
 import glob
-import math
 import os
 import struct
 import sys
@@ -32,8 +31,6 @@ LINKED_OUT = os.path.join(ITEMS, "linked_striker.png")
 ARROW_OUT = os.path.join(ITEMS, "portal_arrow.png")
 OPEN_SHEET = os.path.join(ITEMS, "open_portal_sheet.png")
 OPEN_RIM = os.path.join(ITEMS, "open_portal_rim.png")
-OPEN_FRAMES = 32
-OPEN_SHADES = [80, 110, 142, 178, 214, 250]
 
 # Where the sparks fly off a linked striker: above the steel, where striking it would throw them.
 # A linked striker is a striker that has been struck once, and it should look like one.
@@ -350,45 +347,33 @@ def is_grey(px):
     return max(px[:3]) - min(px[:3]) < 24
 
 
-def oval(x, y):
-    """How far out this pixel of a 16 by 32 oval is: under one is inside it."""
-    return ((x - 7.5) / 8) ** 2 + ((y - 15.5) / 16) ** 2
+def build_open_portal(grey):
+    """What an arrow opens: two blocks of the grey portal, every frame of it, in a one pixel edge.
 
-
-def build_open_portal():
-    """What an arrow opens: an oval whirlpool, turning, and a bright rim over its edge.
-
-    Drawn to the oval and not cut from the game's portal: that is a square tile, and two of them end
-    to end read as a carved face. Two textures and not one, as the two are tinted apart: the rim
-    wears the pair's colour from the first shot, and the sheet stays dark until it leads somewhere.
+    The game's own sheet, square and to the block's own pixels, so it is the same portal a frame
+    holds without the frame. Two textures and not one, as the two are tinted apart: the edge wears
+    the pair's colour from the first shot, and the sheet stays dark until it leads somewhere.
     """
+    def edge(x, y):
+        return x in (0, 15) or y in (0, 31)
+
+    def corner(x, y):
+        return x in (0, 15) and y in (0, 31)
+
     sheet = []
-    for frame in range(OPEN_FRAMES):
+    for top in range(0, len(grey), 16):
         for y in range(32):
-            row = []
-            for x in range(16):
-                if oval(x, y) > 0.86:
-                    row.append(CLEAR)
-                    continue
-                across, down = (x - 7.5) / 8, (y - 15.5) / 16
-                out = math.hypot(across, down)
-                # Two arms winding inward, a half turn a loop, so the last frame runs into the first.
-                arm = math.sin(2 * math.atan2(down, across) + 9 * math.sqrt(out) - 2 * math.pi * frame / OPEN_FRAMES)
-                grain = ((x * 7 + y * 13 + x * y * 3) % 11 - 5) / 40
-                depth = 0.42 + 0.3 * out + 0.3 * arm + grain
-                light = OPEN_SHADES[max(0, min(len(OPEN_SHADES) - 1, int(depth * len(OPEN_SHADES))))]
-                row.append((light, light, light, 235))
-            sheet.append(row)
+            row = grey[top + y % 16]
+            sheet.append([CLEAR if edge(x, y) else row[x][:3] + (225,) for x in range(16)])
     rim = []
     for y in range(32):
         row = []
         for x in range(16):
-            d = oval(x, y)
-            if d > 1 or d < 0.66:
+            if corner(x, y) or not edge(x, y):
                 row.append(CLEAR)
-                continue
-            light = 255 if d > 0.8 else 205
-            row.append((light, light, light, 255))
+            else:
+                light = 255 if (x * 7 + y * 5) % 4 else 205
+                row.append((light, light, light, 255))
         rim.append(row)
     return sheet, rim
 
@@ -404,8 +389,8 @@ if __name__ == "__main__":
     write_png(OUT, sprite)
     write_png(LINKED_OUT, build_linked(sprite))
     write_png(ARROW_OUT, build_arrow())
-    sheet, rim = build_open_portal()
+    sheet, rim = build_open_portal(grey)
     write_png(OPEN_SHEET, sheet)
     write_png(OPEN_RIM, rim)
     with open(OPEN_SHEET + ".mcmeta", "w") as f:
-        f.write('{\n  "animation": {\n    "width": 16,\n    "height": 32,\n    "frametime": 2\n  }\n}\n')
+        f.write('{\n  "animation": {\n    "width": 16,\n    "height": 32\n  }\n}\n')
