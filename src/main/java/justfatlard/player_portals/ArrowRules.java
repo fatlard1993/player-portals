@@ -12,13 +12,18 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * What one player's portal arrows may do. The server's own settings answer unless something nearer
  * has claimed the player: a game sets its own through {@link #provide}, so a round can keep portals
- * open for good or say which walls take one.
+ * open for good or say which blocks take one.
  *
  * @param waitTicks how long a first portal waits for its second; {@link #FOREVER} for until it is replaced
  * @param openTicks how long a pair stays open, again or {@link #FOREVER}
  * @param where     whether a portal may stand on this block's face, or a frame there be struck
+ * @param surface   which blocks a portal may lie on
  */
-public record ArrowRules(int waitTicks, int openTicks, Place where) {
+public record ArrowRules(int waitTicks, int openTicks, Place where, Surface surface) {
+	public ArrowRules(int waitTicks, int openTicks, Place where) {
+		this(waitTicks, openTicks, where, Surface.ANY);
+	}
+
 	public static final int FOREVER = 0;
 
 	@FunctionalInterface

@@ -31,6 +31,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -100,6 +101,7 @@ public final class ArrowPortals implements FabricClientGameTest {
 			scene("an arrow at a linked frame re-aims it as a striker does", this::reaimed);
 			scene("a frame and open ground lead to each other for a while, and the frame stands after", this::mixed);
 			scene("no room, no portal: nothing is moved and the arrow is still a portal arrow", this::noRoom);
+			scene("only the blocks an op lists take a portal, and a shot at a panel's edge finds the panel", this::surfaces);
 			scene("no portal where the shooter may not build", this::notAllowed);
 			scene("a portal closes when its wall goes or its way is filled", this::spoiled);
 			scene("nobody comes out where they do not fit", this::tooBig);
@@ -383,6 +385,48 @@ public final class ArrowPortals implements FabricClientGameTest {
 			check(stuck.size() == 2, "two arrows with no room left " + stuck.size() + " to pick up");
 			for (AbstractArrow arrow : stuck) check(arrow.getPickupItemStackOrigin().is(Main.PORTAL_ARROW), "an unspent arrow is now " + arrow.getPickupItemStackOrigin());
 		});
+	}
+
+	private void surfaces() {
+		rules = null;
+		try {
+			setting("arrowSurface only");
+			setting("arrowBlocks minecraft:quartz_block,#minecraft:wool");
+			// In the west wall, up from the floor: one quartz, a gap, then two; in the east, wool to the floor.
+			server.runOnServer(s -> {
+				for (int up : new int[] {1, 4, 5}) s.overworld().setBlock(room.offset(0, up, 8), Blocks.QUARTZ_BLOCK.defaultBlockState(), 18);
+				for (int up : new int[] {1, 2}) s.overworld().setBlock(room.offset(25, up, 8), Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(), 18);
+			});
+			shoot(at(8, 2.5, 4.5), at(0.9, 2.5, 4.5));
+			check(open() == 0, "a portal opened on stone, which is not listed");
+			shoot(at(8, 1.5, 8.5), at(0.9, 1.5, 8.5));
+			check(open() == 0, "a portal opened on one listed block and one that is not");
+			// Low on the lower of the two, where a wall all of one kind would put it half below.
+			shoot(at(8, 4.2, 8.5), at(0.9, 4.2, 8.5));
+			check(open() == 1, "a shot at the bottom of a listed panel found no portal");
+			shoot(at(17, 1.5, 8.5), at(25.1, 1.5, 8.5));
+			check(open() == 2, "a block listed by its tag took no portal");
+			stand(22, 1, 8.5, -90, 0);
+			Vec3 out = walkUntil(p -> p.x < 10, 30);
+			check(out.x < 3 && out.y > 3, "the panel's portal is not on the panel: " + out);
+
+			setting("arrowSurface except");
+			server.runOnServer(s -> OpenPortals.closeFor(connection.getServerPlayer().getUUID()));
+			shoot(at(8, 4.5, 8.5), at(0.9, 4.5, 8.5));
+			check(open() == 0, "a portal opened on a block listed as taking none");
+			shoot(at(8, 2.5, 4.5), at(0.9, 2.5, 4.5));
+			check(open() == 1, "with quartz listed as taking none, stone takes none either");
+		} finally {
+			setting("reset");
+		}
+	}
+
+	/** From the server's console, or every one of the mod's put back. */
+	private void setting(String keyAndValue) {
+		server.runOnServer(s -> {
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), keyAndValue.equals("reset") ? "pandorical settings reset " + Main.MOD_ID : "pandorical settings " + Main.MOD_ID + " " + keyAndValue);
+		});
+		context.waitTicks(2);
 	}
 
 	private void notAllowed() {

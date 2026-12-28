@@ -23,6 +23,7 @@
     "player-portals-justfatlard.arrow.frame_and_open": "Open to this frame for now. Shoot another frame to link it for good.",
     "player-portals-justfatlard.arrow.opened_to_frame": "Open for now to your frame at %s, %s, %s.",
     "player-portals-justfatlard.arrow.no_room": "No room for a portal there. The arrow is still good.",
+    "player-portals-justfatlard.arrow.not_on_this": "Portals do not open on %s. The arrow is still good.",
     "player-portals-justfatlard.arrow.not_here": "No portal may open there. The arrow is still good.",
     "player-portals-justfatlard.arrow.no_way_out": "Something is in the way on the far side."
 }

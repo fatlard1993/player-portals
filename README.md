@@ -52,7 +52,7 @@ Shoot a **portal arrow** at a wall, then another somewhere else. Where each land
 
 Player Portals goes on the server only, beside [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the strikers and the arrow are new items, and a client without Pandorical has no entry for them. The portals themselves are vanilla nether portals, and their name signs are vanilla text displays; the colours are drawn by Pandorical (see [Names and colour](docs/names-and-colour.md)). An arrow's portal is a vanilla item display, never saved with the world: a server that stops, or crashes, comes back with none.
 
-How long arrows' portals last is on Pandorical's settings page, for ops.
+How long arrows' portals last, and which blocks they open on, is on Pandorical's settings page, for ops.
 
 ### Lithium
 

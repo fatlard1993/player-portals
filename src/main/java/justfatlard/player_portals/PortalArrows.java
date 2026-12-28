@@ -19,6 +19,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -153,9 +154,11 @@ public final class PortalArrows {
 	}
 
 	private static boolean open(AbstractArrow arrow, ServerPlayer shooter, ServerLevel level, BlockHitResult hit) {
-		Opening opening = Opening.at(level, hit.getBlockPos(), hit.getDirection(), hit.getLocation(), arrow.getDeltaMovement());
-		if (opening == null || OpenPortals.taken(opening, shooter.getUUID())) return land(arrow, shooter, "arrow.no_room");
 		ArrowRules rules = ArrowRules.of(shooter);
+		BlockState struck = level.getBlockState(hit.getBlockPos());
+		if (!rules.surface().takes(struck)) return land(arrow, shooter, "arrow.not_on_this", struck.getBlock().getName());
+		Opening opening = Opening.at(level, hit.getBlockPos(), hit.getDirection(), hit.getLocation(), arrow.getDeltaMovement(), rules.surface());
+		if (opening == null || OpenPortals.taken(opening, shooter.getUUID())) return land(arrow, shooter, "arrow.no_room");
 		if (PortalLinks.sealed(level) || opening.inFront().stream().anyMatch(pos -> !rules.where().allows(shooter, level, pos, opening.face()))) {
 			return land(arrow, shooter, "arrow.not_here");
 		}
@@ -171,11 +174,11 @@ public final class PortalArrows {
 	}
 
 	/** It lands as an arrow does, with everything still in it, and does not try again wherever it falls to. */
-	private static boolean land(AbstractArrow arrow, ServerPlayer shooter, String why) {
+	private static boolean land(AbstractArrow arrow, ServerPlayer shooter, String why, Object... with) {
 		arrow.removeTag(TAG);
 		ServerLevel level = (ServerLevel) arrow.level();
 		level.playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.3F, 1.8F);
-		say(shooter, why);
+		say(shooter, why, with);
 		return false;
 	}
 

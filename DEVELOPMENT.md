@@ -28,7 +28,7 @@ and `fabric.mod.json` (Java).
 | `Opening.java` | Where a frameless portal may stand, and its geometry |
 | `OpenPortal.java`, `OpenPortals.java` | One temporary portal and how it is drawn; all of them, their pairing, their time and who they carry |
 | `PortalCrossing.java` | Who goes into a frameless portal and how they come out of the other |
-| `ArrowRules.java`, `ArrowSettings.java` | How long portals last and where they may open, for a game to answer; the server's own answer |
+| `ArrowRules.java`, `Surface.java`, `ArrowSettings.java` | How long portals last, where they may open and on which blocks, for a game to answer; the server's own answer |
 | `FesteringPalette.java`, `FesteringSpread.java` | What a crying-obsidian player portal leaks, read off its far end |
 | `integration/FesteringPortals.java` | Signing a struck portal up with Festering Portal, by reflection |
 | `mixin/NetherPortalBlockMixin.java` | Answering the one question a portal asks |
@@ -42,7 +42,7 @@ What a portal arrow opens is not a nether portal block. That block goes out with
 
 Entities are looked at a tick before they arrive: by the time a fall has landed, its speed is gone and its damage is done.
 
-A game sets its own rules with `ArrowRules.provide(player -> rules)`: how long a first portal waits, how long a pair stays open (`FOREVER` for until it is replaced), and which block faces take one. Null leaves the player to the next provider, then the server's settings. How many arrows a player has is the game's to hand out. `OpenPortals.closeFor` puts a player's away between rounds.
+A game sets its own rules with `ArrowRules.provide(player -> rules)`: how long a first portal waits, how long a pair stays open (`FOREVER` for until it is replaced), and where one may stand, and which blocks take one (`Surface.only(List.of("minecraft:quartz_block", "#minecraft:wool"))`). Null leaves the player to the next provider, then the server's settings. How many arrows a player has is the game's to hand out. `OpenPortals.closeFor` puts a player's away between rounds.
 
 ## Portal colour
 

@@ -16,6 +16,7 @@ The first arrow opens a portal with a dark middle: it leads nowhere yet. The sec
 A portal needs two blocks side by side with a whole face, one above the other on a wall, and the two blocks in front of them clear. On a wall it comes down to the floor if that is a step below, so you can walk in.
 
 - **Walls, floors and ceilings** all work. On a floor or ceiling it lies along the way you shot.
+- **Which blocks take one** is any with a whole face, unless an op says otherwise on Pandorical's settings page: only the blocks they list, or any but those. A list takes block ids and tags, `minecraft:quartz_block` or `#minecraft:wool`. Obsidian frames can be shot either way.
 - **Water** is no trouble, and stays where it is.
 - **Where it will not fit**, or where you may not build, the arrow lands as an arrow, still a portal arrow, to pick up.
 - **In a creature** it is an ordinary arrow, and is spent.

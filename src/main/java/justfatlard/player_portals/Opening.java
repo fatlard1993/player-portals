@@ -28,8 +28,9 @@ record Opening(ServerLevel level, BlockPos block, Direction face, Direction up) 
 	 * The opening nearest to where an arrow struck, or null when nothing there has room for one.
 	 *
 	 * @param heading the way the arrow flew, which a portal on a floor or ceiling is laid along
+	 * @param surface which blocks it may lie on, so a shot at the edge of a panel finds the panel
 	 */
-	static Opening at(ServerLevel level, BlockPos struck, Direction face, Vec3 hit, Vec3 heading) {
+	static Opening at(ServerLevel level, BlockPos struck, Direction face, Vec3 hit, Vec3 heading, Surface surface) {
 		List<Direction> ways = new ArrayList<>(2);
 		if (face.getAxis().isHorizontal()) {
 			ways.add(Direction.UP);
@@ -46,18 +47,22 @@ record Opening(ServerLevel level, BlockPos block, Direction face, Direction up) 
 			boolean further = hit.subtract(Vec3.atCenterOf(struck)).dot(up.getUnitVec3()) >= 0;
 			Opening first = further ? from : to;
 			Opening second = further ? to : from;
-			if (first.stands()) return first.settled();
-			if (second.stands()) return second.settled();
+			if (first.liesOn(surface) && first.stands()) return first.settled(surface);
+			if (second.liesOn(surface) && second.stands()) return second.settled(surface);
 		}
 		return null;
 	}
 
 	/** A portal on a wall a step above the floor comes down to it, so an arrow shot from the eye is walked into, not climbed to. */
-	private Opening settled() {
+	private Opening settled(Surface surface) {
 		if (!onWall()) return this;
 		Opening lower = new Opening(level, block.below(), face, up);
 		BlockPos floor = lower.block.relative(face).below();
-		return lower.stands() && level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP) ? lower : this;
+		return lower.liesOn(surface) && lower.stands() && level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP) ? lower : this;
+	}
+
+	private boolean liesOn(Surface surface) {
+		return blocks().stream().allMatch(pos -> surface.takes(level.getBlockState(pos)));
 	}
 
 	List<BlockPos> blocks() {
