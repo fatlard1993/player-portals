@@ -2,6 +2,7 @@ package justfatlard.player_portals;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityDimensions;
@@ -16,6 +17,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Where a portal actually goes, when somebody has said where it goes. */
 public final class PortalLinks {
+	/** Blocks anybody falls without being hurt. */
+	private static final int HARMLESS_FALL = 3;
+
 	private PortalLinks() {}
 
 	/**
@@ -110,7 +114,7 @@ public final class PortalLinks {
 		TeleportTransition outside = infrontOf(destination, there, entity, from);
 		if (outside != null) return outside;
 
-		// Both faces of the far portal are walled up, so it is vanilla's arrival after all: inside
+		// Both faces of the far portal are walled up or over a drop, so it is vanilla's arrival after all: inside
 		// the frame, momentum and facing carried, and the way out is whichever way it always was.
 		Vec3 arrival = PortalShape.findCollisionFreePosition(
 			Vec3.atBottomCenterOf(there.pos()), destination, entity,
@@ -138,7 +142,7 @@ public final class PortalLinks {
 	 * how slightly you were turned. Turned, it picks the face Pandorical's immersive portals show
 	 * through the sheet.
 	 *
-	 * @return the transition, or null when neither face has room to stand
+	 * @return the transition, or null when neither face has room to stand and something to stand on
 	 */
 	private static TeleportTransition infrontOf(ServerLevel destination, PortalAnchor there, Entity entity, Direction.Axis from) {
 		BlockState portal = destination.getBlockState(there.pos());
@@ -174,6 +178,7 @@ public final class PortalLinks {
 			Vec3 spot = foot.add(face.getStepX(), 0, face.getStepZ());
 			if (!destination.noCollision(entity, size.makeBoundingBox(spot))) continue;
 			if (destination.getBlockState(BlockPos.containing(spot)).is(Blocks.NETHER_PORTAL)) continue;
+			if (!holds(destination, BlockPos.containing(spot))) continue;
 
 			double speed = entity.getDeltaMovement().horizontalDistance();
 			Vec3 onward = new Vec3(face.getStepX() * speed, 0, face.getStepZ() * speed);
@@ -182,6 +187,17 @@ public final class PortalLinks {
 				TeleportTransition.PLAY_PORTAL_SOUND);
 		}
 		return null;
+	}
+
+	/** Whether somebody set down here lands unhurt: on something solid, or in water, no further down than a harmless fall. */
+	private static boolean holds(ServerLevel level, BlockPos feet) {
+		for (int down = 0; down <= HARMLESS_FALL + 1; down++) {
+			BlockPos at = feet.below(down);
+			BlockState state = level.getBlockState(at);
+			if (state.getFluidState().is(FluidTags.LAVA)) return false;
+			if (state.getFluidState().is(FluidTags.WATER) || !state.getCollisionShape(level, at).isEmpty()) return true;
+		}
+		return false;
 	}
 
 	/**

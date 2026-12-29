@@ -52,6 +52,19 @@ public final class CrossFacing implements FabricClientGameTest {
 			double west = cross(context, server, connection, near, 0.0F) - (far.getX() + 0.5);
 			check(west < -0.5, "looking south came out " + west + " east of the far portal, not on its west face");
 
+			// The floor gone from one side, looking that way comes out on the other; from both, inside the frame and never over the drop
+			server.runOnServer(s -> floor(s.overworld(), far, Direction.EAST, false));
+			double other = cross(context, server, connection, near, 180.0F) - (far.getX() + 0.5);
+			check(other < -0.5, "with a drop to the east of the far portal, looking that way came out " + other + " east of it, not on the west side where there is a floor");
+			server.runOnServer(s -> floor(s.overworld(), far, Direction.WEST, false));
+			double inside = cross(context, server, connection, near, 180.0F) - (far.getX() + 0.5);
+			double height = server.computeOnServer(s -> connection.getServerPlayer().getY());
+			check(Math.abs(inside) < 0.5 && Math.abs(height - far.getY()) < 0.01, "with a drop on both sides of the far portal, came out " + inside + " east of it at height " + height + ", not standing in its frame at " + far.getY());
+			server.runOnServer(s -> {
+				floor(s.overworld(), far, Direction.EAST, true);
+				floor(s.overworld(), far, Direction.WEST, true);
+			});
+
 			server.runOnServer(s -> connection.getServerPlayer().teleportTo(s.overworld(),
 				near.getX() + 0.5, near.getY(), near.getZ() - 4.5, Set.of(), 0.0F, 0.0F, true));
 			for (int waited = 0; context.computeOnClient(client -> farBlocksShowing()) == 0; waited += 5) {
@@ -90,6 +103,13 @@ public final class CrossFacing implements FabricClientGameTest {
 			for (int side = -3; side <= 3; side++) {
 				if (side != 0) level.setBlock(corner.relative(along, a).relative(across, side).below(), Blocks.STONE.defaultBlockState(), 18);
 			}
+		}
+	}
+
+	/** Puts down or takes up the floor on one side of an east-west facing sheet. */
+	private static void floor(ServerLevel level, BlockPos corner, Direction side, boolean there) {
+		for (int a = -1; a <= 2; a++) for (int out = 1; out <= 3; out++) {
+			level.setBlock(corner.relative(Direction.SOUTH, a).relative(side, out).below(), (there ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 18);
 		}
 	}
 

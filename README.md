@@ -20,7 +20,7 @@ A **Portal Striker**, flint and steel with lapis where the flint was, answers th
 
 Either end takes you to the other. **Any mix of dimensions**: overworld to nether, nether to end, end to overworld, or both ends in one world: the two are tied to each other, and where they happen to be is not part of the arrangement.
 
-**You come out in front of the far portal, not inside it**, on whichever face you were looking toward, turned to face away from it and still moving.
+**You come out in front of the far portal, not inside it**, on whichever face you were looking toward, turned to face away from it and still moving. If that side is a long drop you come out on the other, and if both are, you stay standing in the frame.
 
 - **Names**: name a striker on an anvil before you use it and the pair it makes wears that name, hanging in the top-middle of both portals.
 - **Colour**: tying the pair lights both ends in **one colour, picked at random** from the sixteen dyes. **Right-click either frame with a dye** to choose a different one.
