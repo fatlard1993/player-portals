@@ -4,6 +4,10 @@
   ],
   "group": "Getting around",
   "versions": {
+    "1.1.19": [
+      "A linked frame never sets you down over a long drop: you come out on the side with a floor, or stand in the frame if neither has one.",
+      "Ops choose which blocks portal arrows open on: any whole block, only the ones they list, or any but those."
+    ],
     "1.1.18": [
       "A linked portal struck again lets go of its old link cleanly: the old name comes down from both ends, and the end left behind goes dark.",
       "Portal arrows: shoot two, and where they land a pair of portals opens between them for a minute; shoot obsidian frames, and they are lit and linked for good.",
